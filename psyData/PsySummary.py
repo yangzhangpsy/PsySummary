@@ -1059,7 +1059,7 @@ drag the variable back to the variable list.
         frames = {id(source): source}
         frames.update({id(viewer.model._df): viewer.model._df for viewer in viewers})
         try:
-            PsyDataFunc.genScript(f'aggData.data.rename(columns={{{old_name!r}: {new_name!r}}}, inplace=True)')
+            PsyDataFunc.genScript(f'aggData.data.rename(columns={{{str(old_name)!r}: {str(new_name)!r}}}, inplace=True)')
             for frame in frames.values():
                 frame.rename(columns={old_name: new_name}, inplace=True)
             for widget, item, _old, _spec, text, renamed in plans:
