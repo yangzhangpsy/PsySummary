@@ -272,8 +272,8 @@ in the view/analysis/summary procedure.""")
                                     be included in the view/analysis/summary procedure.<br>
                                     <br><b>Shifting Z:</b> Automatically adjusts the SD cutoff around the mean to each group’s sample size,
                                     without iterative recalculation. Van Selst &amp; Jolicoeur (1994).<br>
-                                    <br>The <b>MAD</b> (Median Absolute Deviation, <i>Leys et. al., 2013, JESP</i>) method
-                                    will use the <i>n</i>*MAD (MAD = 1.4826*median(|X - median(X)|)), criterion to remove outliers.
+                                    <br>The <b>MAD</b> (Median Absolute Deviation, <i>Leys et al., 2013, JESP</i>) method
+                                    will use the <i>n</i>*MAD (MAD = 1.4826*median(|X - median(X)|)) criterion to remove outliers.
                                     """)
         cP = self.range_page_info.palette()
         cP.setColor(QPalette.Base, QColor(255, 255, 255, 0))

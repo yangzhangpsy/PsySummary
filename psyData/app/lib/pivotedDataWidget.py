@@ -130,9 +130,14 @@ def checkVariablesDuplication(row_vars, col_vars, target_vars):
             seen = set()
             duplicates = set([x for x in allVariables if x in seen or seen.add(x)])
 
+            names = ', '.join(repr(name) for name in sorted(duplicates))
+            if len(duplicates) == 1:
+                raise Exception(
+                    f'The variable {names} appears in more than one list. '
+                    'Keep it in one list and try again.')
             raise Exception(
-                f'Using a variable across multiple lists within Rows, Columns, or Data list is not allowed.\n'
-                f'Please remove the multiple used variable(s) {duplicates} and retry!')
+                f'The variables {names} appear in more than one list. '
+                'Keep each variable in one list and try again.')
 
 
 class ModelPreparationError(ValueError):

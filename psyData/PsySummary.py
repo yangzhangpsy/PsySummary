@@ -387,9 +387,9 @@ class PsyData(QMainWindow):
 To summarize data, drag the variable names
 from the Variables list on the right into
 the Rows/Columns/Data list on the left.
-To remove a variable from a list, press
-Del key on the keyboard, right-click on
-and select 'Delete' from the menu, or
+To remove a variable from a list, press the
+Del key on the keyboard, right-click the
+variable and select 'Delete' from the menu, or
 drag the variable back to the variable list.
 """)
         instruction_font = self.instruct_lab.font()

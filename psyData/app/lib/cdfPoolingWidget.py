@@ -118,7 +118,8 @@ class MplCanvas(FigureCanvas):
     def plot(self, cdf_data, po_hat, omega_hat):
         self.ax.clear()
         self.plot_cross_hair()
-        self.ax.hist(cdf_data, bins=100, density=True, alpha=0.7, label=f"Empirical CDFs ({len(cdf_data)})")
+        self.ax.hist(cdf_data, bins=100, density=True, alpha=0.7,
+                     label=f"Pooled fitted CDF values ({len(cdf_data):,} trials)")
         self.ax.axvline(omega_hat, color="red", linestyle=":", linewidth=2, label=f"Estimated ω = {omega_hat:.4f}")
 
         x = np.linspace(0, 1, 1000)
