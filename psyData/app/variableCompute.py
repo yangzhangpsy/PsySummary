@@ -99,7 +99,7 @@ class VariableCompute(QWidget):
         self.dataFrame = dataFrame
 
         self.setWindowTitle('Compute Variable')
-        self.setWindowIcon(Func.getImageObject("common/icon.png", type=1))
+        self.setWindowIcon(Func.getImageObject("icon.png", type=1))
         # self.setGeometry(100, 100, 800, 600)
         self.initUI()
         QApplication.instance().aboutToQuit.connect(self._finishBeforeApplicationQuit)
