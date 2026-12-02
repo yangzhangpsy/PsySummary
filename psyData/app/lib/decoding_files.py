@@ -156,7 +156,8 @@ class DecodingFiles(Dialog):
         format_layout.addWidget(self.merge_delimiters_check)
         format_layout.addStretch(1)
         gridLayout.addLayout(format_layout, 0, 0)
-        gridLayout.addWidget(self.view_table, 1, 0, 8, 1)
+        gridLayout.addWidget(self.view_table, 1, 0)
+        gridLayout.setRowStretch(1, 1)
 
         button_layout = QHBoxLayout()
         button_layout.addStretch(3)
@@ -164,8 +165,7 @@ class DecodingFiles(Dialog):
         button_layout.addWidget(self.cancel_btn)
 
         main_layout = QVBoxLayout()
-        main_layout.addLayout(gridLayout)
-        main_layout.addStretch(1)
+        main_layout.addLayout(gridLayout, 1)
         main_layout.addLayout(button_layout)
 
         self.setLayout(main_layout)
