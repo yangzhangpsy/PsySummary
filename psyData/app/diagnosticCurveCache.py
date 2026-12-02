@@ -16,7 +16,7 @@ from app.rtDiagnosticCurves import _CurveBuilder
 
 
 CACHE_VERSION = 1
-CURVE_VERSION = 1  # Bump when numerical preparation or its plotting contract changes.
+CURVE_VERSION = 2  # Bump when numerical preparation or its plotting contract changes.
 _CACHE = '_diagnostic_curve_cache'
 _IDENTITY = '_diagnostic_curve_identity'
 

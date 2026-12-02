@@ -68,13 +68,13 @@ def warnConditionWiseFiltering(row_var_list, column_var_list, data_frame, rule_l
     if combination_count > 1:
         grouping_label = ' × '.join(grouping_variables)
         print(
-            'WARNING: Group-estimated filtering: The current Rows × Columns settings define '
-            f'{combination_count} observed data cells ({grouping_label}). '
-            'SD, MAD, Shifting Z, or Pooling CDF criteria are estimated within the configured groups. '
-            'If these groups separate experimental conditions, this can exaggerate between-condition differences. '
-            'Consider computing exclusion criteria '
-            'blind to the experimental condition (for example, within participant but collapsed across '
-            f'conditions). Reference: {CONDITION_WISE_FILTER_REFERENCE}'
+            'WARNING: Group-estimated filtering: Your Rows and Columns define '
+            f'{combination_count} groups ({grouping_label}). '
+            'The selected filter evaluates each value relative to its group. If you group by condition, '
+            'the same value can be kept in one condition and excluded in another. This can change '
+            'the estimated difference between conditions. For a within-participant comparison, '
+            'consider filtering each participant’s trials across conditions. '
+            f'Reference: {CONDITION_WISE_FILTER_REFERENCE}'
         )
     return combination_count
 

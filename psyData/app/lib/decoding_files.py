@@ -93,7 +93,7 @@ class DecodingFiles(Dialog):
 
         self.default_properties = {
             "text format": "utf-8",
-            "delimiter": "WhiteSpace"
+            "delimiter": "Whitespace"
         }
 
         self.initUI()
@@ -140,7 +140,7 @@ class DecodingFiles(Dialog):
 
         self.delimiter_comboBox.setObjectName("DelimiterComboBox")
         self.delimiter_comboBox.setMinimumWidth(120)
-        self.delimiter_comboBox.addItems(["WhiteSpace", ",", "."])
+        self.delimiter_comboBox.addItems(["Whitespace", ",", "."])
 
         self.view_table.setObjectName("ViewTable")
         self.view_table.setColumnCount(0)
@@ -188,7 +188,7 @@ class DecodingFiles(Dialog):
     def delimiterChanged(self, delimiter):
         """Apply a safe default for the selected delimiter and refresh the preview."""
         self.merge_delimiters_check.blockSignals(True)
-        self.merge_delimiters_check.setChecked(delimiter == "WhiteSpace")
+        self.merge_delimiters_check.setChecked(delimiter in ("Whitespace", "WhiteSpace"))
         self.merge_delimiters_check.blockSignals(False)
         self.reloadShortData()
 
@@ -327,7 +327,7 @@ class DecodingFiles(Dialog):
         text_format = self.text_format_comboBox.currentText()
         delimiter = self.delimiter_comboBox.currentText()
 
-        if delimiter == "WhiteSpace":
+        if delimiter in ("Whitespace", "WhiteSpace"):
             delimiter = r"\s"
         elif delimiter and (len(delimiter) != 1 or self.merge_delimiters_check.isChecked()):
             delimiter = re.escape(delimiter)

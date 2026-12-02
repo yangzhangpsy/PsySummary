@@ -74,7 +74,7 @@ class DistributionPreviewDialog(QDialog):
         self.info_label = QLabel(
             '<span style="color:#0072BD">■</span> Retained &nbsp;&nbsp; '
             '<span style="color:#D95319">■</span> Excluded &nbsp;&nbsp; '
-            'Before and After panels use the same scale within each facet.')
+            'The before and after plots use the same horizontal scale for each group.')
         self.figure = Figure(tight_layout=True)
         self.canvas = FigureCanvas(self.figure)
         self.toolbar = NavigationToolbar(self.canvas, self)
@@ -94,7 +94,7 @@ class DistributionPreviewDialog(QDialog):
         group_panel = QWidget()
         group_layout = QVBoxLayout(group_panel)
         group_layout.setContentsMargins(0, 0, 0, 0)
-        group_layout.addWidget(QLabel(facet_caption or 'Data × Rows × Columns combinations:'))
+        group_layout.addWidget(QLabel(facet_caption or 'Select a variable and group to preview:'))
         group_layout.addWidget(self.group_list, 1)
 
         plot_panel = QWidget()

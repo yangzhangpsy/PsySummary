@@ -146,7 +146,7 @@ class FilterWindow(QWidget):
         self.current_filters_label = QLabel("Current Filters:")
         self.befiltered_var_box = QComboBox()
 
-        self.check_list_radio = QCheckBox("Check List")
+        self.check_list_radio = QCheckBox("Checklist")
         self.check_list_radio.setChecked(True)
         self.check_list_radio.setCheckable(True)
 
@@ -195,7 +195,7 @@ class FilterWindow(QWidget):
         self.checklist_invert_btn.setToolTip(
             "Invert every value. To include all except specific values, check those values first and then invert."
         )
-        self.checklist_selection_info = QLabel("Included: 0 / 0")
+        self.checklist_selection_info = QLabel("Values selected: 0 of 0")
 
         """
         range page widgets
@@ -264,29 +264,33 @@ class FilterWindow(QWidget):
         self.cdf_pooling_page_info.setFrameShape(QFrame.NoFrame)
         self.cdf_pooling_page_info.setObjectName("cdf_pooling_help_info")
 
-        self.checklist_page_info.setText("""Check the values to include in the filter. Only the selected values can be included
-in the view/analysis/summary procedure.""")
+        self.checklist_page_info.setText("Select the values you want to keep, then click Add Filter.")
 
         self.range_page_info.setHtml("""
-                                    Select a range of values to include in the filter. Only values within the defined range can
-                                    be included in the view/analysis/summary procedure.<br>
-                                    <br><b>Shifting Z:</b> Automatically adjusts the SD cutoff around the mean to each group’s sample size,
-                                    without iterative recalculation. Van Selst &amp; Jolicoeur (1994).<br>
-                                    <br>The <b>MAD</b> (Median Absolute Deviation, <i>Leys et al., 2013, JESP</i>) method
-                                    will use the <i>n</i>*MAD (MAD = 1.4826*median(|X - median(X)|)) criterion to remove outliers.
+                                    Set one or two comparisons for the values to keep. Choose “and” to require both,
+                                    “or” to accept either, or “none” to use only the first. Click Add Filter.<br>
+                                    <br><b>Shifting Z</b> uses the number of nonmissing values in each group to set the cutoff
+                                    in SDs above or below the group mean. It calculates the cutoff once
+                                    (Van Selst &amp; Jolicoeur, 1994).<br>
+                                    <br><b>MAD</b> stands for median absolute deviation. Within each group, PsySummary takes
+                                    the median distance from the group median and multiplies it by 1.4826. Enter how many
+                                    units of this spread to use above or below the median (Leys et al., 2013).
                                     """)
         cP = self.range_page_info.palette()
         cP.setColor(QPalette.Base, QColor(255, 255, 255, 0))
         self.range_page_info.setPalette(cP)
 
         self.cdf_pooling_page_info.setHtml("""
-                                            Click the 'Add Filter' button to include the <b>pooling CDF</b> method in the filter. 
-                                            This method, proposed by Miller (2024, <i>BRM</i>), uses the pooled cumulative distribution 
-                                            function to identify outliers. <br>
-                                             <br>The implementation requires at least 50 eligible trials per group.
-                                             This is a numerical safeguard, not a guarantee of reliable estimation.<br>
-                                             <br>Inspect the fitted mixture and justify the cutoff. Trials with CDF values
-                                             above omega are excluded; smaller cutoffs exclude more trials.
+                                            <b>Pooling CDF</b> (Miller, 2024) fits a distribution to each group’s RTs.
+                                            It pools the resulting cumulative probabilities (CDF values) to estimate a common
+                                            cutoff. Click Add Filter to use this method.<br>
+                                            <br>PsySummary requires at least 50 trials in each group after any earlier filters.
+                                            Every remaining trial must have a finite, positive RT and a value for each
+                                            grouping variable.<br>
+                                            <br>Meeting this minimum does not ensure reliable estimates. Check how closely
+                                            the fitted mixture curve follows the histogram, and explain why you chose the cutoff.<br>
+                                            <br>PsySummary excludes trials with fitted CDF values above the cutoff (ω).
+                                            A lower cutoff can exclude more trials.
                                            """)
         self.cdf_pooling_page_info.setPalette(cP)
 
@@ -561,7 +565,7 @@ in the view/analysis/summary procedure.""")
             self.checklist_toggle_all_btn.blockSignals(True)
             self.checklist_toggle_all_btn.setChecked(self.model.areAllChecked())
             self.checklist_toggle_all_btn.blockSignals(False)
-        self.checklist_selection_info.setText(f"Included: {checked} / {total}")
+        self.checklist_selection_info.setText(f"Values selected: {checked} of {total}")
 
     def setAllChecklistValues(self, checked):
         """Select every value when enabled and clear all after it is disabled."""

@@ -252,7 +252,7 @@ class PsyData(QMainWindow):
         file_menu.addAction("Save Filtered Data", self.saveFilteredData, QKeySequence(QKeySequence.SaveAs))
         file_menu.addSeparator()
         file_menu.addAction('Load Results…', self.loadResults)
-        tool_menu.addAction("Transform Variable", self.computationVariable)
+        tool_menu.addAction("Compute Variable", self.computationVariable)
 
         """
         # script dock and action
@@ -345,7 +345,7 @@ class PsyData(QMainWindow):
         self.distribution_preview_button = QPushButton('Preview Filter Effects')
         self.distribution_preview_button.setToolTip(
             'Compare distributions before and after applying the current filters.')
-        self.export_filtered_button = QPushButton('Export Filtered Data')
+        self.export_filtered_button = QPushButton('Save Filtered Data')
         self.export_filtered_button.setToolTip(
             'Save retained rows without changing the currently loaded data.')
         self.save_filter_button = QPushButton('Save Setup')
@@ -384,13 +384,13 @@ class PsyData(QMainWindow):
         self.instruct_lab = QLabel()
 
         self.instruct_lab.setText("""
-To summarize data, drag the variable names
-from the Variables list on the right into
-the Rows/Columns/Data list on the left.
-To remove a variable from a list, press the
-Del key on the keyboard, right-click the
-variable and select 'Delete' from the menu, or
-drag the variable back to the variable list.
+Drag each variable you want to summarize from
+Variables to Data. To group the results, drag
+variables to Rows or Columns.
+
+To remove a variable from a box, select it and
+press Del. You can also right-click it and
+choose Delete, or drag it back to Variables.
 """)
         instruction_font = self.instruct_lab.font()
         instruction_font.setPointSizeF(instruction_font.pointSizeF() + 2.0)
@@ -495,7 +495,7 @@ drag the variable back to the variable list.
             default_dir = Info.UserPath
 
         files, _ = QFileDialog.getOpenFileNames(self, "Select File(s)", default_dir,
-                                                "Matlab Files (*.mat);;Text Files (*.txt);;Text Files (*.csv);;Dat Files (*.dat);;psyData Files (*.psydata)",
+                                                "MATLAB Files (*.mat);;Text Files (*.txt);;Text Files (*.csv);;Dat Files (*.dat);;psyData Files (*.psydata)",
                                                 options=options)
 
         if files:
@@ -608,8 +608,9 @@ drag the variable back to the variable list.
         except Exception as error:
             self.printLogInfo(f'Data were applied, but recent-file history could not be updated: {error}', 4)
         self.printLogInfo(
-            f'Data import finished. {len(self.data)} rows, {len(self.data.columns)} variables; '
-            f'{len(files)} file(s) loaded.', 1)
+            f"Loaded {len(files):,} {'file' if len(files) == 1 else 'files'} "
+            f"({len(self.data):,} {'row' if len(self.data) == 1 else 'rows'}, "
+            f"{len(self.data.columns):,} {'variable' if len(self.data.columns) == 1 else 'variables'}).", 1)
         return True
 
     def updateRecentFiles(self, file_paths):

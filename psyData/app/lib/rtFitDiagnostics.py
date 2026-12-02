@@ -185,7 +185,7 @@ class RTFitDiagnosticsDialog(QDialog):
         group_panel = QWidget()
         group_layout = QVBoxLayout(group_panel)
         group_layout.setContentsMargins(0, 0, 0, 0)
-        group_heading = QLabel('Data × Model × Rows × Columns combinations:')
+        group_heading = QLabel('Select a fit by variable, model, and group:')
         group_heading.setWordWrap(True)
         group_layout.addWidget(group_heading)
         group_layout.addWidget(self.group_list, 1)
@@ -449,7 +449,7 @@ class RTFitDiagnosticsDialog(QDialog):
             cdf_axis.set_ylabel('Cumulative probability')
             cdf_axis.set_ylim(-0.02, 1.02)
             for axis in (density_axis, cdf_axis):
-                axis.set_xlabel('Reaction time')
+                axis.set_xlabel('Reaction time (s)' if cognitive else 'Reaction time')
                 if axis.get_legend_handles_labels()[0]:
                     axis.legend(loc='best', fontsize=8)
         self.status_label.setText(status)

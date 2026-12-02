@@ -117,7 +117,8 @@ class CognitiveModelDialog(QDialog):
         rt_variable_label = QLabel('RT Variable:')
         rt_unit_label = QLabel('RT Unit:')
         response_variable_label = QLabel('Response Variable:')
-        accuracy_variable_label = QLabel('Accuracy Variable:')
+        accuracy_variable_label = QLabel(
+            'Accuracy Variable:' if self.model == RATCLIFF_MODEL else 'Accuracy Variable (optional):')
         for label in (
                 boundary_coding_label, rt_variable_label, rt_unit_label, response_variable_label,
                 accuracy_variable_label):
@@ -153,7 +154,7 @@ class CognitiveModelDialog(QDialog):
                 self.accuracy_mapping_table.setItem(row, column, item)
         self._set_table_visible_rows(self.accuracy_mapping_table, 2)
         self.physical_mapping_label = QLabel(
-            'Physical Response Mapping (used only to orient zr and d)')
+            'Map each observed response to a physical boundary')
         self.mapping_table = QTableWidget(0, 2)
         self.mapping_table.setHorizontalHeaderLabels(['Observed Value', 'Model Response'])
         self.mapping_table.horizontalHeader().setStretchLastSection(True)
@@ -600,6 +601,19 @@ class CognitiveModelDialog(QDialog):
         """Show non-blocking validation feedback while allowing settings to be saved."""
         try:
             specification = self.specification()
+            required_fields = [('rt_variable', 'RT Variable'), ('response_variable', 'Response Variable')]
+            if self.model == RATCLIFF_MODEL:
+                required_fields.append(('accuracy_variable', 'Accuracy Variable (0 = error, 1 = correct)'))
+            missing = [label for key, label in required_fields if not specification.get(key)]
+            if missing:
+                choices = [('an ' if label.startswith(('Accuracy', 'RT')) else 'a ') + label for label in missing]
+                fields = choices[0] if len(choices) == 1 else ', '.join(choices[:-1]) + ' and ' + choices[-1]
+                completion = 'this field' if len(missing) == 1 else 'both fields' if len(missing) == 2 else 'all fields'
+                self.validation_label.setStyleSheet('color: #8b1a1a;')
+                self.validation_label.setText(
+                    f'Choose {fields}. You can save these settings now. '
+                    f'Complete {completion} before fitting the model.')
+                return
             validate_model_specification(specification, self.dataframe.columns)
             accuracy_variable = specification.get('accuracy_variable')
             if accuracy_variable:
@@ -622,15 +636,16 @@ class CognitiveModelDialog(QDialog):
             coding = specification.get('boundary_coding', RESPONSE_CODING)
             if coding == ACCURACY_CODING:
                 message = (
-                    'Accuracy Coding fits Correct/Error boundaries. The physical response mapping '
-                    'is retained by using zr and d for upper-correct trials and 1-zr and -d for '
-                    'lower-correct trials.')
+                    'With Accuracy Coding, the upper model boundary represents correct responses and the '
+                    'lower boundary represents errors. When the correct response on a trial maps to the '
+                    'upper physical boundary, the model uses zr and d. When it maps to the lower boundary, '
+                    'it uses 1 − zr and −d.')
             else:
                 message = (
                     'Response Coding fits the mapped response boundaries. Drift uses v for '
                     'upper-correct trials and -v for lower-correct trials.')
             self.validation_label.setText(
-                message + ' One shared parameter set is estimated from all retained trials.')
+                message + ' Each Rows × Columns group has one set of parameters, estimated from all its retained trials.')
 
     def _accept_if_valid(self):
         """Save the current draft; execution performs strict validation separately."""

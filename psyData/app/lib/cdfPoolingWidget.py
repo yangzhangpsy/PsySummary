@@ -31,6 +31,7 @@ class CdfPoolingWidget(QDialog):
         self.setWindowModality(Qt.ApplicationModal)
 
         self.canvas = MplCanvas(cdf_data, po_hat, omega_hat)
+        self.canvas.setMinimumHeight(280)
 
         self.warning_Info = QTextEdit()
         self.warning_Info.setReadOnly(True)
@@ -45,15 +46,16 @@ class CdfPoolingWidget(QDialog):
         self.warning_Info.setStyleSheet("QTextEdit { background: transparent; border: none; }")
 
         self.warning_Info.setHtml("<div style='text-align: center;'><p style='line-height: 1.5;'>"
-                                  "Inspect the fitted mixture and cutoff. Small or heterogeneous samples may be unreliable.<br>"
-                                  "At least 50 eligible trials per group are required, but this does not guarantee a valid fit. "
-                                  "Choose \"Abort CDF Pooling\" if unsuitable.</p></div>")
+                                  "At least 50 eligible trials are required in each group. Compare the fitted mixture "
+                                  "(dashed blue curve) with the histogram and check the cutoff marked in red. "
+                                  "Estimates can still be unreliable in small or heterogeneous samples. "
+                                  "If the fit or cutoff is unsuitable, choose Abort CDF Pooling to skip this filter.</p></div>")
 
         content_height = self.warning_Info.fontMetrics().height() * 6
         self.warning_Info.setFixedHeight(int(content_height * 1.5))
 
         self.abort_button = QPushButton('Abort CDF Pooling')
-        self.cancel_button = QPushButton('Estimated ω')
+        self.cancel_button = QPushButton('Restore Estimated ω')
         self.ok_button = QPushButton('OK')
 
         self.abort_button.clicked.connect(self.abort_button_event)
@@ -97,7 +99,7 @@ class MplCanvas(FigureCanvas):
         self.text_annotation = None
         self.cross_hair_h = None
         self.cross_hair_v = None
-        fig, self.ax = plt.subplots(figsize=(6, 4))
+        fig, self.ax = plt.subplots(figsize=(6, 4), constrained_layout=True)
         super().__init__(fig)
         self.cdf_data = cdf_values
         self.po_hat = po_value
@@ -120,18 +122,18 @@ class MplCanvas(FigureCanvas):
         self.plot_cross_hair()
         self.ax.hist(cdf_data, bins=100, density=True, alpha=0.7,
                      label=f"Pooled fitted CDF values ({len(cdf_data):,} trials)")
-        self.ax.axvline(omega_hat, color="red", linestyle=":", linewidth=2, label=f"Estimated ω = {omega_hat:.4f}")
+        self.ax.axvline(omega_hat, color="red", linestyle=":", linewidth=2, label=f"Selected cutoff (ω) = {omega_hat:.4f}")
 
         x = np.linspace(0, 1, 1000)
         fitted_density = np.full_like(x, 1 - po_hat)
         mask_fit = x >= omega_hat
         fitted_density[mask_fit] += po_hat * (2 * (x[mask_fit] - omega_hat) / ((1 - omega_hat) ** 2))
 
-        self.ax.plot(x, fitted_density, color='blue', linestyle="--", linewidth=2, label='Fitted Mixture Density')
+        self.ax.plot(x, fitted_density, color='blue', linestyle="--", linewidth=2, label='Mixture density for selected cutoff')
 
         self.ax.set_xlabel("CDF value")
         self.ax.set_ylabel("Density")
-        self.ax.set_title("To adjust ω, click the left mouse button", fontsize=10)
+        self.ax.set_title("To change the cutoff (ω), click the plot\nat the CDF value you want to use.", fontsize=10)
         # self.ax.legend()
         self.ax.legend(loc='upper left')
         self.draw()
@@ -166,7 +168,7 @@ class MplCanvas(FigureCanvas):
             self.text_annotation.set_position((ax_x, ax_y+0.1))
 
             # print(f"{event.xdata} {event.ydata}")
-            self.text_annotation.set_text(f"ω: {event.xdata:.4f}")
+            self.text_annotation.set_text(f"Cursor CDF value: {event.xdata:.4f}")
 
         else:
             # 鼠标超出范围隐藏十字线

@@ -158,9 +158,11 @@ class FitRTsDistThread(IsolatedFitThread):
             self.fitStatus.emit(
                 0,
                 f"Fit diagnostics [{group_label}]: Converged={'Yes' if fit['converged'] else 'No'}; "
-                f"N valid={fit['n_valid']}; Parameter boundary={fit['parameter_boundary']} "
-                f"({fit['boundary_details']}); Shift warning={fit['shift_warning']} "
-                f"({fit['shift_warning_details']}); optimizer={fit['message']}",
+                f"N valid={fit['n_valid']}; Parameter boundary={fit['parameter_boundary']}"
+                f"{' (' + fit['boundary_details'] + ')' if fit['parameter_boundary'] != 'No' else ''}; "
+                f"Shift warning={fit['shift_warning']}"
+                f"{' (' + fit['shift_warning_details'] + ')' if fit['shift_warning'] != 'No' else ''}; "
+                f"optimizer={fit['message']}",
                 False,
             )
             return np.asarray(list(fit['parameters']) + diagnostics, dtype=object)

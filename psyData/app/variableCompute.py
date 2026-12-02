@@ -163,7 +163,7 @@ class VariableCompute(QWidget):
         # Bottom Buttons
         button_layout = QHBoxLayout()
 
-        ok_button = QPushButton('OK')
+        ok_button = QPushButton('Run and Close')
         run_button = QPushButton('Run')
         self.run_button = run_button
         reset_button = QPushButton('Reset')

@@ -453,7 +453,7 @@ class PivotedDataWidget(QWidget):
         if self.sender() is self.fit_dist_thread and not self._cancel_requested:
             self.analysisProgress.emit(
                 self._fit_started_count, self._fit_target_count,
-                f'{self._active_fit_label} · Condition {current} of {total}')
+                f'{self._active_fit_label} · Group {current} of {total}')
 
     def _curvePreparationProgress(self, current, total):
         """Distinguish post-fit curve preparation from parameter optimization."""
@@ -461,7 +461,7 @@ class PivotedDataWidget(QWidget):
             self._conditionFitProgress(current, total)
             self.analysisStage.emit('Preparing diagnostic curves…')
             handleFitThreadSignal(0, f'Preparing diagnostic curves: {self._active_fit_label} '
-                                 f'· Condition {current} of {total}…', False)
+                                 f'· Group {current} of {total}…', False)
 
     def _startModelFit(self, target_var_name, operation, specification):
         """Start one model worker and return immediately to the Qt event loop."""

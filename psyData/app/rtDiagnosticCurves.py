@@ -6,7 +6,7 @@ import numpy as np
 from scipy.integrate import cumulative_trapezoid
 
 from app.rtDist import rt_distribution_cdf, rt_distribution_pdf
-from app.cognitiveModelSpec import COGNITIVE_MODEL_NAMES, RATCLIFF_MODEL, RESPONSE_CODING
+from app.cognitiveModelSpec import COGNITIVE_MODEL_NAMES, RATCLIFF_MODEL, RESPONSE_CODING, ACCURACY_CODING
 from app.cognitiveModels import fitted_accuracy_pdf, fitted_response_pdf
 
 
@@ -60,11 +60,23 @@ class _CurveBuilder:
         data = np.asarray(record['data'], dtype=float)
         parameters = np.asarray(record['parameters'], dtype=float)
         convergence = 'Converged' if record['converged'] else 'Not converged'
+        boundary = record['parameter_boundary']
+        if boundary == 'Yes':
+            boundary = f"{html.escape(record['boundary_details'])} flagged"
+        elif boundary != 'No':
+            boundary += f" ({html.escape(record['boundary_details'])})"
+        shift_warning = record['shift_warning']
+        if shift_warning == 'Yes' and data.size and np.all(np.isfinite(parameters)):
+            shift = float(parameters[-1])
+            minimum = float(np.min(data))
+            shift_warning = (f'the estimate ({shift:.6g}) is only {minimum - shift:.6g} '
+                             f'below the shortest RT ({minimum:.6g})')
+        elif shift_warning != 'No':
+            shift_warning += f" ({html.escape(record['shift_warning_details'])})"
         status = (
             f'<b>{_RECORD_LABEL}</b>: {convergence}; '
-            f"N={record['n_valid']}; boundary={record['parameter_boundary']} "
-            f"({html.escape(record['boundary_details'])}); shift warning={record['shift_warning']} "
-            f"({html.escape(record['shift_warning_details'])}); LL={self._number(record['log_likelihood'])}; "
+            f"N={record['n_valid']}; Parameter boundary: {boundary}. Shift warning: {shift_warning}. "
+            f"LL={self._number(record['log_likelihood'])}; "
             f"AIC={self._number(record['aic'])}; BIC={self._number(record['bic'])}.")
         if data.size:
             bins = min(50, max(8, int(np.sqrt(data.size))))
@@ -116,15 +128,22 @@ class _CurveBuilder:
         data = np.asarray(record['rt'], dtype=float)
         responses = np.asarray(record['response'], dtype=int)
         status = 'Converged' if record['converged'] else 'Not converged'
+        coding = record.get('boundary_coding', RESPONSE_CODING)
+        accuracy_coded_response = (record['model'] == RATCLIFF_MODEL and coding == ACCURACY_CODING
+                                   and not self.accuracy_mode)
+        coding_summary = '' if accuracy_coded_response else f'coding={html.escape(coding)}; '
         status_line = (
             f'<b>{html.escape(label)}</b>: {status}; N={record["n_valid"]}; '
-            f'coding={html.escape(record.get("boundary_coding", RESPONSE_CODING))}; '
+            f'{coding_summary}'
             f'responses={html.escape(str(record["response_counts"]))}; '
             f'LL={self._number(record["log_likelihood"])}; '
             f'AIC={self._number(record["aic"])}; BIC={self._number(record["bic"])}.'
         )
         if record.get('accuracy_rate') is not None:
-            status_line += f' Accuracy={self._number(record["accuracy_rate"])}.'
+            status_line += f' Observed accuracy = {self._number(record["accuracy_rate"])}.'
+        if accuracy_coded_response:
+            status_line += (' These response curves use the accuracy-coded fit. '
+                            'Switching views does not refit the model.')
         if data.size == 0:
             return status_line
         if self.accuracy_mode:
@@ -225,9 +244,18 @@ class _CurveBuilder:
         weights_text = ' / '.join(
             f'{name}: {weight:.2%}' for name, weight in zip(weight_labels, correct_weights))
         status_line += (
-            f'<br>Observed correct/error: {observed_accuracy:.2%} / {1.0 - observed_accuracy:.2%}. '
-            f'Correct-response weights ({weights_text}) reflect which response should be correct. '
-            'Both displays use the same shared parameter set; switching display does not refit the model.')
+            f'<br>Observed responses were {observed_accuracy:.2%} correct and '
+            f'{1.0 - observed_accuracy:.2%} incorrect. ')
+        if record['model'] == RATCLIFF_MODEL:
+            status_line += (
+                f'The correct response mapped to the lower physical boundary on {correct_weights[0]:.2%} '
+                f'of trials and to the upper boundary on {correct_weights[1]:.2%}. '
+                'The model curves use these two percentages as weights. ')
+        else:
+            status_line += (
+                f'Correct-response weights ({weights_text}) describe which response was required on each trial. ')
+        status_line += ('Switching between Response and Correct / Error shows the same fit '
+                        'without refitting the model.')
         spread = max(float(np.ptp(data[valid])), abs(float(np.mean(data[valid]))) * 0.05, 1e-6)
         x_values = np.linspace(0.0, float(np.max(data[valid])) + 0.10 * spread, 400)
         try:
